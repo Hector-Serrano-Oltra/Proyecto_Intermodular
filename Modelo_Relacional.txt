@@ -1,0 +1,30 @@
+CATEGORIA(codCategoria, nombre, descripción)
+	PK(codCategoria)
+
+LIBRO(codLibro, isbn, título, editorial, año_publicación,
+	ejemplares_totales, ejemplares_disponibles, codCategoria)
+	PK(codLibro)
+	UK(isbn)
+	VNN(codCategoria)
+	FK(codCategoria) -> CATEGORIA
+
+USUARIO(codUsuario, nombre, apellidos, teléfono,
+	correo_electrónico, contraseña, dirección, fecha_registro)
+	PK(codUsuario)
+	UK(correo_electrónico)
+
+PRESTAMO(codPrestamo, fecha_préstamo, fecha_límite,
+	fecha_devolución, estado, codUsuario, codLibro)
+	PK(codPrestamo)
+	VNN(codUsuario)
+	VNN(codLibro)
+	FK(codUsuario) -> USUARIO
+	FK(codLibro) -> LIBRO
+
+RESENA(codResena, puntuación, comentario, fecha,
+	codUsuario, codLibro)
+	PK(codResena)
+	VNN(codUsuario)
+	VNN(codLibro)
+	FK(codUsuario) -> USUARIO
+	FK(codLibro) -> LIBRO
