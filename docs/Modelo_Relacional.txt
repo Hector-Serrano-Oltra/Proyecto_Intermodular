@@ -1,30 +1,94 @@
 CATEGORIA(codCategoria, nombre, descripción)
 	PK(codCategoria)
+	UK(nombre)
+	VNN(nombre)
 
-LIBRO(codLibro, isbn, título, editorial, año_publicación,
-	ejemplares_totales, ejemplares_disponibles, codCategoria)
-	PK(codLibro)
-	UK(isbn)
-	VNN(codCategoria)
-	FK(codCategoria) -> CATEGORIA
-
-USUARIO(codUsuario, nombre, apellidos, teléfono,
-	correo_electrónico, contraseña, dirección, fecha_registro)
+USUARIO(codUsuario, nombre, apellidos, correo_electrónico, contraseña,
+	dni, fecha_nacimiento, teléfono, ciudad, sexo, rol, num_socio,
+	imagen_perfil, fecha_registro, activo, sancionado_hasta)
 	PK(codUsuario)
 	UK(correo_electrónico)
+	UK(dni)
+	UK(num_socio)
+	VNN(nombre)
+	VNN(apellidos)
+	VNN(correo_electrónico)
+	VNN(contraseña)
+	VNN(dni)
+	VNN(fecha_nacimiento)
+	VNN(rol)
+	VNN(num_socio)
+	VNN(fecha_registro)
+	VNN(activo)
+	CK(rol IN ('admin', 'bibliotecario', 'socio'))
 
-PRESTAMO(codPrestamo, fecha_préstamo, fecha_límite,
-	fecha_devolución, estado, codUsuario, codLibro)
+LIBRO(codLibro, isbn, título, editorial, año_publicación,
+	codCategoria, idioma, num_páginas, sinopsis, portada, novedad,
+	valoración_media, ejemplares_totales, ejemplares_disponibles)
+	PK(codLibro)
+	UK(isbn)
+	VNN(isbn)
+	VNN(título)
+	VNN(editorial)
+	VNN(año_publicación)
+	VNN(codCategoria)
+	VNN(idioma)
+	VNN(num_páginas)
+	VNN(novedad)
+	VNN(valoración_media)
+	VNN(ejemplares_totales)
+	VNN(ejemplares_disponibles)
+	CK(num_páginas > 0)
+	CK(valoración_media >= 0 AND valoración_media <= 5)
+	CK(ejemplares_totales >= 0)
+	CK(ejemplares_disponibles >= 0 AND ejemplares_disponibles <= ejemplares_totales)
+	FK(codCategoria) -> CATEGORIA
+
+AUTOR(codAutor, nombre, apellidos)
+	PK(codAutor)
+	VNN(nombre)
+
+LIBRO_AUTOR(codLibro, codAutor)
+	PK(codLibro, codAutor)
+	VNN(codLibro)
+	VNN(codAutor)
+	FK(codLibro) -> LIBRO
+	FK(codAutor) -> AUTOR
+
+EJEMPLAR(codEjemplar, codLibro, código, estado, ubicación)
+	PK(codEjemplar)
+	UK(código)
+	VNN(codLibro)
+	VNN(código)
+	VNN(estado)
+	VNN(ubicación)
+	CK(estado IN ('disponible', 'reservado', 'prestado', 'deteriorado', 'baja'))
+	FK(codLibro) -> LIBRO
+
+PRESTAMO(codPrestamo, codUsuario, codLibro, codEjemplar,
+	codBibliotecario, fecha_solicitud, fecha_préstamo, fecha_límite,
+	fecha_devolución, renovaciones, estado)
 	PK(codPrestamo)
 	VNN(codUsuario)
 	VNN(codLibro)
+	VNN(codEjemplar)
+	VNN(fecha_solicitud)
+	VNN(renovaciones)
+	VNN(estado)
+	CK(renovaciones >= 0)
+	CK(estado IN ('solicitado', 'activo', 'devuelto', 'retrasado', 'cancelado'))
 	FK(codUsuario) -> USUARIO
 	FK(codLibro) -> LIBRO
+	FK(codEjemplar) -> EJEMPLAR
+	FK(codBibliotecario) -> USUARIO
 
 RESENA(codResena, puntuación, comentario, fecha,
 	codUsuario, codLibro)
 	PK(codResena)
+	VNN(puntuación)
+	VNN(fecha)
 	VNN(codUsuario)
 	VNN(codLibro)
+	CK(puntuación >= 1 AND puntuación <= 5)
 	FK(codUsuario) -> USUARIO
 	FK(codLibro) -> LIBRO
